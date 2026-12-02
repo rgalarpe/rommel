@@ -203,6 +203,7 @@ export default function ExperienceSection() {
                   >
                     <span
                       className={`material-symbols-outlined text-[16px] ${role.accent.periodIcon}`}
+                      aria-hidden="true"
                     >
                       calendar_today
                     </span>

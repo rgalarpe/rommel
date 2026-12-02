@@ -15,6 +15,12 @@ export default function Header() {
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.3)] border-b border-outline-variant/20">
+      <a
+        href="#main-heading"
+        className="visually-hidden fixed top-3 left-3 z-[60] px-space-md py-space-xs rounded bg-primary-container text-on-primary-container font-label-md text-label-md font-semibold shadow-lg"
+      >
+        Skip to main content
+      </a>
       <div className="h-16 max-w-7xl mx-auto px-gutter-mobile sm:px-gutter lg:px-margin flex items-center gap-space-sm sm:gap-space-md">
         {/* Isolated Left Brand Logo */}
         <div className="flex items-center gap-space-sm shrink-0">
@@ -47,7 +53,7 @@ export default function Header() {
 
         {/* Right-Grouped Nav Links + Resume CTA */}
         <div className="ml-auto flex items-center gap-space-md xl:gap-space-lg">
-          <nav className="hidden lg:flex items-center gap-space-md xl:gap-space-lg" aria-label="Primary Navigation">
+          <nav className="hidden lg:flex items-center gap-space-md xl:gap-space-lg" aria-label="Primary">
             {NAV_ITEMS.map((item) => (
               <a
                 key={item.href}
@@ -74,8 +80,9 @@ export default function Header() {
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label="Toggle navigation menu"
               aria-expanded={mobileOpen}
+              aria-controls="mobile-nav-drawer"
             >
-              <span className="material-symbols-outlined text-[22px] block">
+              <span className="material-symbols-outlined text-[22px] block" aria-hidden="true">
                 {mobileOpen ? 'close' : 'menu'}
               </span>
             </button>
@@ -86,8 +93,9 @@ export default function Header() {
       {/* Mobile & Tablet Navigation Drawer */}
       {mobileOpen && (
         <nav
+          id="mobile-nav-drawer"
           className="lg:hidden border-t border-outline-variant/40 bg-surface-container-lowest/95 backdrop-blur-xl px-gutter-mobile sm:px-gutter py-space-md flex flex-col gap-space-sm"
-          aria-label="Mobile Navigation"
+          aria-label="Mobile"
         >
           {NAV_ITEMS.map((item) => (
             <a

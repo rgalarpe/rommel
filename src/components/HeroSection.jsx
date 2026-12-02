@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Reveal from './Reveal.jsx'
 
 const TECH_PILLS = [
@@ -19,15 +19,31 @@ const PERSONAL_METRICS = [
 
 export default function HeroSection() {
   const [showMemoriesModal, setShowMemoriesModal] = useState(false)
+  const memoriesDialogRef = useRef(null)
 
   useEffect(() => {
-    if (!showMemoriesModal) return
-    function onKeyDown(e) {
-      if (e.key === 'Escape') setShowMemoriesModal(false)
+    const dialog = memoriesDialogRef.current
+    if (!dialog || 'closedBy' in HTMLDialogElement.prototype) return
+
+    function handleBackdropClick(event) {
+      if (event.target !== dialog) return
+      const rect = dialog.getBoundingClientRect()
+      const isDialogContent =
+        rect.top <= event.clientY &&
+        event.clientY <= rect.top + rect.height &&
+        rect.left <= event.clientX &&
+        event.clientX <= rect.left + rect.width
+      if (!isDialogContent) dialog.close()
     }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [showMemoriesModal])
+
+    dialog.addEventListener('click', handleBackdropClick)
+    return () => dialog.removeEventListener('click', handleBackdropClick)
+  }, [])
+
+  function openMemoriesModal() {
+    setShowMemoriesModal(true)
+    memoriesDialogRef.current?.showModal()
+  }
 
   return (
     <>
@@ -66,7 +82,11 @@ export default function HeroSection() {
               </span>
             </div>
 
-            <h1 className="font-display-xl text-display-xl-mobile sm:text-display-xl tracking-tight text-primary drop-shadow-[0_0_30px_rgba(0,243,255,0.25)]">
+            <h1
+              id="main-heading"
+              tabIndex={-1}
+              className="font-display-xl text-display-xl-mobile sm:text-display-xl tracking-tight text-primary drop-shadow-[0_0_30px_rgba(0,243,255,0.25)] outline-none"
+            >
               Crafting at the Intersection of
               <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary-container via-secondary to-secondary-container">
@@ -114,14 +134,18 @@ export default function HeroSection() {
                 href="#projects"
               >
                 <span>Explore Featured Work</span>
-                <span className="material-symbols-outlined text-[18px]">arrow_downward</span>
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                  arrow_downward
+                </span>
               </a>
               <a
                 className="px-space-lg py-space-sm rounded bg-surface-container-high text-secondary hover:text-on-secondary hover:bg-secondary-container font-label-md text-label-md uppercase tracking-wider font-semibold transition-all shadow-[0_0_20px_rgba(255,74,141,0.25)] flex items-center gap-space-xs"
                 href="#contact"
               >
                 <span>Get in Touch</span>
-                <span className="material-symbols-outlined text-[18px]">send</span>
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                  send
+                </span>
               </a>
             </div>
           </div>
@@ -130,17 +154,25 @@ export default function HeroSection() {
           <div className="lg:col-span-5 flex flex-col gap-space-lg items-center lg:items-end lg:justify-self-end w-full">
             <div className="relative w-full max-w-[380px] lg:ml-auto aspect-square flex items-center justify-center p-3 rounded-2xl bg-gradient-to-br from-primary-container/40 via-secondary-container/20 to-on-tertiary-fixed-variant/40 shadow-[0_0_40px_rgba(0,243,255,0.25)] group cursor-pointer transition-transform duration-300 hover:-translate-y-1">
               <div className="w-full h-full rounded-xl overflow-hidden relative bg-surface-container-lowest">
-                {/* Underneath / Hover transition photo (creative glitch synthwave) */}
+                {/* Underneath / Hover transition photo (creative glitch synthwave — deprioritized until hover) */}
                 <img
                   alt="Creative synthwave neon glitch portrait of Rommel"
                   className="absolute inset-0 w-full h-full object-cover scale-100 group-hover:scale-105 transition-transform duration-500 ease-out"
                   src="/images/rommel-synthwave.jpg"
+                  fetchPriority="low"
+                  decoding="async"
+                  width={1024}
+                  height={1024}
                 />
-                {/* Top primary studio photo fading out on hover */}
+                {/* Top primary studio photo (LCP candidate) */}
                 <img
                   alt="Studio portrait photo of Rommel"
                   className="absolute inset-0 w-full h-full object-cover opacity-100 group-hover:opacity-0 transition-opacity duration-300 ease-in-out scale-100 group-hover:scale-105"
                   src="/images/rommel-studio.jpg"
+                  fetchPriority="high"
+                  decoding="async"
+                  width={1024}
+                  height={1024}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-transparent to-transparent opacity-60 pointer-events-none" />
                 {/* Terminal scanline overlay effect */}
@@ -149,7 +181,9 @@ export default function HeroSection() {
 
               {/* Micro Floating Badges — cleanly anchored to portrait frame */}
               <div className="absolute -top-3.5 right-3 sm:right-4 z-10 bg-surface-container-high/95 backdrop-blur-md px-2 sm:px-space-sm py-1 sm:py-1.5 rounded-lg border border-secondary-container/35 shadow-[0_4px_20px_rgba(0,0,0,0.55)] flex items-center gap-space-xs whitespace-nowrap">
-                <span className="material-symbols-outlined text-secondary text-[16px] sm:text-[18px]">verified</span>
+                <span className="material-symbols-outlined text-secondary text-[16px] sm:text-[18px]" aria-hidden="true">
+                  verified
+                </span>
                 <span className="font-code-sm text-[11px] sm:text-code-sm text-on-surface font-semibold">
                   5+ Yrs Global IT Exp
                 </span>
@@ -157,7 +191,7 @@ export default function HeroSection() {
 
               <div className="absolute inset-x-2 sm:inset-x-3 -bottom-3.5 z-10 flex items-center justify-between gap-1.5 sm:gap-2">
                 <div className="bg-surface-container-high/95 backdrop-blur-md px-2 sm:px-space-sm py-1 sm:py-1.5 rounded-lg border border-primary-container/35 shadow-[0_4px_20px_rgba(0,0,0,0.55)] flex items-center gap-1 sm:gap-space-xs whitespace-nowrap">
-                  <span className="material-symbols-outlined text-primary-fixed-dim text-[16px] sm:text-[18px]">
+                  <span className="material-symbols-outlined text-primary-fixed-dim text-[16px] sm:text-[18px]" aria-hidden="true">
                     network_check
                   </span>
                   <span className="font-code-sm text-[11px] sm:text-code-sm text-on-surface font-semibold">
@@ -165,7 +199,7 @@ export default function HeroSection() {
                   </span>
                 </div>
                 <div className="bg-surface-container-high/95 backdrop-blur-md px-2 sm:px-space-sm py-1 sm:py-1.5 rounded-lg border border-tertiary-fixed/35 shadow-[0_4px_20px_rgba(0,0,0,0.55)] flex items-center gap-1 sm:gap-space-xs whitespace-nowrap">
-                  <span className="material-symbols-outlined text-tertiary-fixed text-[16px] sm:text-[18px]">
+                  <span className="material-symbols-outlined text-tertiary-fixed text-[16px] sm:text-[18px]" aria-hidden="true">
                     palette
                   </span>
                   <span className="font-code-sm text-[11px] sm:text-code-sm text-on-surface font-semibold">
@@ -182,8 +216,8 @@ export default function HeroSection() {
                   <button
                     key={metric.label}
                     type="button"
-                    onClick={() => setShowMemoriesModal(true)}
-                    title="Watch Memories"
+                    onClick={openMemoriesModal}
+                    aria-label="∞ Memories — Watch video"
                     className="p-space-sm rounded bg-surface-container-low/90 border border-outline-variant/20 hover:border-primary-container/60 hover:shadow-[0_0_20px_rgba(0,243,255,0.2)] text-center shadow-inner transition-all duration-200 cursor-pointer group"
                   >
                     <span
@@ -330,35 +364,41 @@ export default function HeroSection() {
         </Reveal>
       </section>
 
-      {/* ∞ Memories YouTube Video Modal */}
-      {showMemoriesModal && (
-        <div
-          className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Memories Video"
-          onClick={() => setShowMemoriesModal(false)}
-        >
-          <div
-            className="relative w-full max-w-4xl rounded-2xl bg-surface-container-low border border-primary-container/45 shadow-[0_0_50px_rgba(0,243,255,0.25)] p-space-md sm:p-space-lg flex flex-col gap-space-sm"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 font-label-xs text-label-xs text-primary-fixed-dim uppercase tracking-widest">
-                <span className="text-secondary">∞</span>
-                <span>MEMORIES // PLAYBACK</span>
-              </div>
+      {/* Native <dialog> ∞ Memories YouTube Video Modal */}
+      <dialog
+        ref={memoriesDialogRef}
+        closedby="any"
+        aria-labelledby="memories-dialog-title"
+        onClose={() => setShowMemoriesModal(false)}
+        className="m-auto w-[calc(100%-2rem)] max-w-4xl rounded-2xl bg-surface-container-low border border-primary-container/45 shadow-[0_0_50px_rgba(0,243,255,0.25)] p-space-md sm:p-space-lg text-on-surface"
+      >
+        <div className="flex flex-col gap-space-sm">
+          <div className="flex items-center justify-between">
+            <h1
+              id="memories-dialog-title"
+              className="m-0 flex items-center gap-2 font-label-xs text-label-xs text-primary-fixed-dim uppercase tracking-widest"
+            >
+              <span className="text-secondary" aria-hidden="true">
+                ∞
+              </span>
+              <span>MEMORIES // PLAYBACK</span>
+            </h1>
+            <form method="dialog">
               <button
-                type="button"
-                onClick={() => setShowMemoriesModal(false)}
+                type="submit"
+                autoFocus
                 aria-label="Close video modal"
                 className="p-1 rounded text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[20px] block">close</span>
+                <span className="material-symbols-outlined text-[20px] block" aria-hidden="true">
+                  close
+                </span>
               </button>
-            </div>
+            </form>
+          </div>
 
-            <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-black border border-outline-variant/30">
+          <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-black border border-outline-variant/30">
+            {showMemoriesModal && (
               <iframe
                 className="absolute inset-0 w-full h-full"
                 src="https://www.youtube.com/embed/HRSohwM8Zaw?autoplay=1&rel=0"
@@ -366,10 +406,10 @@ export default function HeroSection() {
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
               />
-            </div>
+            )}
           </div>
         </div>
-      )}
+      </dialog>
     </>
   )
 }

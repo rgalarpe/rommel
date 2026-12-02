@@ -297,11 +297,24 @@ export default function MagneticGrid() {
       ensureLoop()
     }
 
+    function handleVisibilityChange() {
+      if (document.hidden) {
+        pointer.active = false
+        if (rafId !== null) {
+          window.cancelAnimationFrame(rafId)
+          rafId = null
+        }
+      } else {
+        drawFrame()
+      }
+    }
+
     buildGrid()
     window.addEventListener('resize', buildGrid)
     window.addEventListener('pointermove', handlePointerMove, { passive: true })
     window.addEventListener('mousemove', handlePointerMove, { passive: true })
     document.addEventListener('mouseleave', handlePointerLeave)
+    document.addEventListener('visibilitychange', handleVisibilityChange)
     window.addEventListener('blur', handlePointerLeave)
 
     return () => {
@@ -310,6 +323,7 @@ export default function MagneticGrid() {
       window.removeEventListener('pointermove', handlePointerMove)
       window.removeEventListener('mousemove', handlePointerMove)
       document.removeEventListener('mouseleave', handlePointerLeave)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
       window.removeEventListener('blur', handlePointerLeave)
     }
   }, [])

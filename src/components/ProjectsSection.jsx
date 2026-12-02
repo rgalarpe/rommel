@@ -201,10 +201,10 @@ export default function ProjectsSection() {
             </p>
           </div>
 
-          {/* Filterable Tags Tab Bar */}
+          {/* Filterable Tags Group */}
           <div
             className="flex flex-wrap items-center gap-space-xs p-1 rounded-lg bg-surface-container-high border border-outline-variant/25 shrink-0"
-            role="tablist"
+            role="group"
             aria-label="Filter projects by category"
           >
             {FILTERS.map((filter) => {
@@ -213,8 +213,7 @@ export default function ProjectsSection() {
                 <button
                   key={filter.id}
                   type="button"
-                  role="tab"
-                  aria-selected={isActive}
+                  aria-pressed={isActive}
                   onClick={() => setActiveFilter(filter.id)}
                   className={`px-space-md py-1.5 rounded font-label-xs text-label-xs uppercase tracking-wider font-semibold transition-all cursor-pointer ${
                     isActive
@@ -248,6 +247,8 @@ export default function ProjectsSection() {
                   <img
                     src={project.image || PLACEHOLDER_PREVIEW_IMAGE}
                     alt={`${project.title} preview`}
+                    loading="lazy"
+                    decoding="async"
                     className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
                   />
                   <div
@@ -348,7 +349,7 @@ export default function ProjectsSection() {
                     {project.comingSoon ? (
                       <div className="flex items-center justify-between pt-space-xs">
                         <span className="font-label-md text-label-md text-on-surface-variant flex items-center gap-1.5">
-                          <span className="material-symbols-outlined text-[18px] text-secondary">
+                          <span className="material-symbols-outlined text-[18px] text-secondary" aria-hidden="true">
                             hourglass_top
                           </span>
                           <span>Currently in Conceptualization</span>
@@ -358,7 +359,9 @@ export default function ProjectsSection() {
                           href="#contact"
                         >
                           <span>Collaborate</span>
-                          <span className="material-symbols-outlined text-[18px]">north_east</span>
+                          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                            north_east
+                          </span>
                         </a>
                       </div>
                     ) : (
@@ -373,10 +376,13 @@ export default function ProjectsSection() {
                           rel="noopener noreferrer"
                           target="_blank"
                         >
-                          <span className="material-symbols-outlined text-[18px]">
+                          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                             {project.primaryLink.icon}
                           </span>
-                          <span>{project.primaryLink.label}</span>
+                          <span>
+                            {project.primaryLink.label}
+                            <span className="visually-hidden"> for {project.title}</span>
+                          </span>
                         </a>
                         <a
                           className={`font-label-md text-label-md flex items-center gap-1 transition-colors ${
@@ -388,8 +394,11 @@ export default function ProjectsSection() {
                           rel="noopener noreferrer"
                           target="_blank"
                         >
-                          <span>{project.secondaryLink.label}</span>
-                          <span className="material-symbols-outlined text-[18px]">
+                          <span>
+                            {project.secondaryLink.label}
+                            <span className="visually-hidden"> for {project.title}</span>
+                          </span>
+                          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                             {project.secondaryLink.icon}
                           </span>
                         </a>

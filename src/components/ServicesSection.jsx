@@ -75,6 +75,8 @@ export default function ServicesSection() {
                   <img
                     src={service.image || PLACEHOLDER_PREVIEW_IMAGE}
                     alt={service.imageAlt}
+                    loading="lazy"
+                    decoding="async"
                     className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
                   />
                   {/* Subtle Accent Tint & Readability Gradient */}
@@ -161,7 +163,10 @@ export default function ServicesSection() {
                         }`}
                       >
                         <span>{service.cta}</span>
-                        <span className="material-symbols-outlined text-[18px] transition-transform duration-300 group-hover:translate-x-0.5">
+                        <span
+                          className="material-symbols-outlined text-[18px] transition-transform duration-300 group-hover:translate-x-0.5"
+                          aria-hidden="true"
+                        >
                           arrow_forward
                         </span>
                       </a>

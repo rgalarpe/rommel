@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Reveal from './Reveal.jsx'
 
 export default function ContactSection() {
@@ -11,16 +11,26 @@ export default function ContactSection() {
   })
   const [status, setStatus] = useState('idle')
   const [feedback, setFeedback] = useState(null)
-  const [showWhatsAppModal, setShowWhatsAppModal] = useState(false)
+  const whatsAppDialogRef = useRef(null)
 
   useEffect(() => {
-    if (!showWhatsAppModal) return
-    function onKeyDown(e) {
-      if (e.key === 'Escape') setShowWhatsAppModal(false)
+    const dialog = whatsAppDialogRef.current
+    if (!dialog || 'closedBy' in HTMLDialogElement.prototype) return
+
+    function handleBackdropClick(event) {
+      if (event.target !== dialog) return
+      const rect = dialog.getBoundingClientRect()
+      const isDialogContent =
+        rect.top <= event.clientY &&
+        event.clientY <= rect.top + rect.height &&
+        rect.left <= event.clientX &&
+        event.clientX <= rect.left + rect.width
+      if (!isDialogContent) dialog.close()
     }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [showWhatsAppModal])
+
+    dialog.addEventListener('click', handleBackdropClick)
+    return () => dialog.removeEventListener('click', handleBackdropClick)
+  }, [])
 
   function handleChange(e) {
     const { name, value } = e.target
@@ -118,7 +128,7 @@ export default function ContactSection() {
 
               <div className="space-y-space-sm pt-space-xs">
                 <div className="flex items-center gap-space-md p-space-sm rounded bg-surface-container hover:bg-surface-container-high transition-colors">
-                  <span className="material-symbols-outlined text-primary-container text-[22px]">
+                  <span className="material-symbols-outlined text-primary-container text-[22px]" aria-hidden="true">
                     alternate_email
                   </span>
                   <div className="flex flex-col min-w-0">
@@ -136,11 +146,13 @@ export default function ContactSection() {
 
                 <button
                   type="button"
-                  onClick={() => setShowWhatsAppModal(true)}
+                  onClick={() => whatsAppDialogRef.current?.showModal()}
                   className="w-full text-left flex items-center justify-between gap-space-md p-space-sm rounded bg-surface-container hover:bg-surface-container-high border border-transparent hover:border-secondary-container/40 transition-all cursor-pointer"
                 >
                   <div className="flex items-center gap-space-md min-w-0">
-                    <span className="material-symbols-outlined text-secondary text-[22px]">chat</span>
+                    <span className="material-symbols-outlined text-secondary text-[22px]" aria-hidden="true">
+                      chat
+                    </span>
                     <div className="flex flex-col min-w-0">
                       <span className="font-label-xs text-label-xs text-on-surface-variant">
                         WhatsApp
@@ -150,13 +162,13 @@ export default function ContactSection() {
                       </span>
                     </div>
                   </div>
-                  <span className="material-symbols-outlined text-secondary/80 text-[20px] shrink-0">
+                  <span className="material-symbols-outlined text-secondary/80 text-[20px] shrink-0" aria-hidden="true">
                     qr_code_2
                   </span>
                 </button>
 
                 <div className="flex items-center gap-space-md p-space-sm rounded bg-surface-container hover:bg-surface-container-high transition-colors">
-                  <span className="material-symbols-outlined text-primary-fixed-dim text-[22px]">
+                  <span className="material-symbols-outlined text-primary-fixed-dim text-[22px]" aria-hidden="true">
                     language
                   </span>
                   <div className="flex flex-col min-w-0">
@@ -175,7 +187,7 @@ export default function ContactSection() {
                 </div>
 
                 <div className="flex items-center gap-space-md p-space-sm rounded bg-surface-container hover:bg-surface-container-high transition-colors">
-                  <span className="material-symbols-outlined text-tertiary-fixed text-[22px]">
+                  <span className="material-symbols-outlined text-tertiary-fixed text-[22px]" aria-hidden="true">
                     calendar_clock
                   </span>
                   <div className="flex flex-col min-w-0">
@@ -243,23 +255,35 @@ export default function ContactSection() {
         <Reveal className="lg:col-span-7 h-full" variant="slide-right" delay={120}>
           <div className="h-full p-space-md sm:p-space-xl rounded-xl bg-surface-container-low/90 backdrop-blur-xl border border-outline-variant/25 hover:border-primary-container/45 hover:shadow-[0_12px_36px_rgba(0,243,255,0.14)] transition-all duration-300 shadow-xl flex flex-col gap-space-md">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-space-xs font-label-xs text-label-xs text-primary-fixed-dim uppercase tracking-wider font-semibold">
-                <span className="text-secondary">$</span> SEND_PAYLOAD
+              <div
+                id="send-payload-heading"
+                className="flex items-center gap-space-xs font-label-xs text-label-xs text-primary-fixed-dim uppercase tracking-wider font-semibold"
+              >
+                <span className="text-secondary" aria-hidden="true">
+                  $
+                </span>{' '}
+                SEND_PAYLOAD
               </div>
               <span className="font-code-sm text-code-sm text-primary-fixed-dim">
                 REAL_ENDPOINT//NOT_A_MOCKUP
               </span>
             </div>
 
-            <form className="flex-1 flex flex-col gap-space-md" onSubmit={handleSubmit}>
-              {/* Hidden honeypot anti-spam field */}
+            <form
+              className="flex-1 flex flex-col gap-space-md"
+              action="/api/contact"
+              method="post"
+              aria-labelledby="send-payload-heading"
+              onSubmit={handleSubmit}
+            >
+              {/* Visually hidden honeypot anti-spam field */}
               <input
                 type="text"
                 name="website"
                 tabIndex={-1}
                 autoComplete="off"
                 aria-hidden="true"
-                className="hidden"
+                className="visually-hidden"
                 value={formData.website}
                 onChange={handleChange}
               />
@@ -273,10 +297,13 @@ export default function ContactSection() {
                     Name / Entity
                   </label>
                   <input
-                    className="w-full px-space-md py-space-sm rounded bg-surface-container text-on-surface font-code-sm text-code-sm placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary-container shadow-inner disabled:opacity-60"
+                    className="w-full px-space-md py-space-sm rounded bg-surface-container text-on-surface font-code-sm text-code-sm placeholder:text-outline shadow-inner disabled:opacity-60"
                     id="contact-name"
                     name="name"
                     placeholder="Your name or company"
+                    autoComplete="name"
+                    enterKeyHint="next"
+                    maxLength={120}
                     required
                     disabled={isSubmitting}
                     type="text"
@@ -293,10 +320,16 @@ export default function ContactSection() {
                     Email Address
                   </label>
                   <input
-                    className="w-full px-space-md py-space-sm rounded bg-surface-container text-on-surface font-code-sm text-code-sm placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary-container shadow-inner disabled:opacity-60"
+                    className="w-full px-space-md py-space-sm rounded bg-surface-container text-on-surface font-code-sm text-code-sm placeholder:text-outline shadow-inner disabled:opacity-60"
                     id="contact-email"
                     name="email"
                     placeholder="you@example.com"
+                    autoComplete="email"
+                    autoCorrect="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    enterKeyHint="next"
+                    maxLength={180}
                     required
                     disabled={isSubmitting}
                     type="email"
@@ -314,10 +347,12 @@ export default function ContactSection() {
                   Subject
                 </label>
                 <input
-                  className="w-full px-space-md py-space-sm rounded bg-surface-container text-on-surface font-code-sm text-code-sm placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary-container shadow-inner disabled:opacity-60"
+                  className="w-full px-space-md py-space-sm rounded bg-surface-container text-on-surface font-code-sm text-code-sm placeholder:text-outline shadow-inner disabled:opacity-60"
                   id="contact-subject"
                   name="subject"
                   placeholder="Project inquiry, collaboration, or hello"
+                  enterKeyHint="next"
+                  maxLength={180}
                   required
                   disabled={isSubmitting}
                   type="text"
@@ -334,10 +369,11 @@ export default function ContactSection() {
                   Message Payload
                 </label>
                 <textarea
-                  className="w-full flex-1 min-h-[160px] px-space-md py-space-sm rounded bg-surface-container text-on-surface font-code-sm text-code-sm placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary-container shadow-inner resize-none disabled:opacity-60"
+                  className="w-full flex-1 min-h-[160px] px-space-md py-space-sm rounded bg-surface-container text-on-surface font-code-sm text-code-sm placeholder:text-outline shadow-inner resize-none disabled:opacity-60"
                   id="contact-msg"
                   name="message"
                   placeholder="Write your message here..."
+                  maxLength={5000}
                   required
                   disabled={isSubmitting}
                   value={formData.message}
@@ -350,7 +386,10 @@ export default function ContactSection() {
                 type="submit"
                 disabled={isSubmitting}
               >
-                <span className={`material-symbols-outlined text-[18px] ${isSubmitting ? 'animate-pulse' : ''}`}>
+                <span
+                  className={`material-symbols-outlined text-[18px] ${isSubmitting ? 'animate-pulse' : ''}`}
+                  aria-hidden="true"
+                >
                   {isSubmitting ? 'sync' : 'terminal'}
                 </span>
                 <span>{isSubmitting ? 'Transmitting Payload...' : 'Transmit Message'}</span>
@@ -397,48 +436,53 @@ export default function ContactSection() {
         </Reveal>
       </div>
 
-      {/* WhatsApp QR Code Modal */}
-      {showWhatsAppModal && (
-        <div
-          className="fixed inset-0 z-[100] bg-black/75 backdrop-blur-md flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label="WhatsApp QR Code"
-          onClick={() => setShowWhatsAppModal(false)}
-        >
-          <div
-            className="relative w-full max-w-sm rounded-2xl bg-surface-container-low border border-secondary-container/45 shadow-[0_0_45px_rgba(255,74,141,0.25)] p-space-lg flex flex-col gap-space-md"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 font-label-xs text-label-xs text-secondary uppercase tracking-widest">
-                <span className="material-symbols-outlined text-[18px]">qr_code_2</span>
-                <span>WhatsApp Contact</span>
-              </div>
+      {/* Native <dialog> WhatsApp QR Code Modal */}
+      <dialog
+        ref={whatsAppDialogRef}
+        closedby="any"
+        aria-labelledby="whatsapp-dialog-title"
+        className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-surface-container-low border border-secondary-container/45 shadow-[0_0_45px_rgba(255,74,141,0.25)] p-space-lg text-on-surface"
+      >
+        <div className="flex flex-col gap-space-md">
+          <div className="flex items-center justify-between">
+            <h1
+              id="whatsapp-dialog-title"
+              className="m-0 flex items-center gap-2 font-label-xs text-label-xs text-secondary uppercase tracking-widest"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                qr_code_2
+              </span>
+              <span>WhatsApp Contact</span>
+            </h1>
+            <form method="dialog">
               <button
-                type="button"
-                onClick={() => setShowWhatsAppModal(false)}
+                type="submit"
+                autoFocus
                 aria-label="Close WhatsApp QR modal"
                 className="p-1 rounded text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[20px] block">close</span>
+                <span className="material-symbols-outlined text-[20px] block" aria-hidden="true">
+                  close
+                </span>
               </button>
-            </div>
-
-            <div className="rounded-xl overflow-hidden border border-outline-variant/30 bg-surface-container-lowest">
-              <img
-                src="/images/whatsapp-qr.jpg"
-                alt="Mel WhatsApp QR code"
-                className="w-full h-auto block"
-              />
-            </div>
-
-            <p className="text-center font-code-sm text-code-sm text-on-surface-variant">
-              Scan with WhatsApp to message <span className="text-primary font-semibold">Mel</span>
-            </p>
+            </form>
           </div>
+
+          <div className="rounded-xl overflow-hidden border border-outline-variant/30 bg-surface-container-lowest">
+            <img
+              src="/images/whatsapp-qr.jpg"
+              alt="Mel WhatsApp QR code"
+              loading="lazy"
+              decoding="async"
+              className="w-full h-auto block"
+            />
+          </div>
+
+          <p className="m-0 text-center font-code-sm text-code-sm text-on-surface-variant">
+            Scan with WhatsApp to message <span className="text-primary font-semibold">Mel</span>
+          </p>
         </div>
-      )}
+      </dialog>
     </section>
   )
 }

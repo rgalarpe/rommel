@@ -251,6 +251,7 @@ export default function CredentialsSection() {
                 <div className="p-2 rounded-lg bg-surface-container-high border border-outline-variant/20">
                   <span
                     className={`material-symbols-outlined text-[24px] block ${cert.accent.icon}`}
+                    aria-hidden="true"
                   >
                     {cert.icon}
                   </span>
@@ -279,7 +280,9 @@ export default function CredentialsSection() {
                   className={`inline-flex items-center gap-1 font-label-xs text-[11px] uppercase shrink-0 transition-colors ${cert.accent.link}`}
                 >
                   <span>{cert.linkLabel}</span>
-                  <span className="material-symbols-outlined text-[15px]">open_in_new</span>
+                  <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                    open_in_new
+                  </span>
                 </span>
               </div>
             </a>
@@ -305,14 +308,16 @@ export default function CredentialsSection() {
             className={`material-symbols-outlined text-[20px] text-primary-container transition-transform duration-300 ${
               showArchive ? 'rotate-180' : 'rotate-0'
             }`}
+            aria-hidden="true"
           >
             keyboard_arrow_down
           </span>
         </button>
 
-        {/* Smooth Grid-Row Collapsible Panel */}
+        {/* Smooth Grid-Row Collapsible Panel (inert while collapsed so hidden links cannot be tabbed) */}
         <div
           id="credentials-archive-panel"
+          inert={!showArchive || undefined}
           className={`w-full grid transition-[grid-template-rows,opacity,margin] duration-500 ease-out ${
             showArchive ? 'grid-rows-[1fr] opacity-100 mt-space-lg' : 'grid-rows-[0fr] opacity-0 mt-0'
           }`}
@@ -367,6 +372,7 @@ export default function CredentialsSection() {
                         </h4>
                         <span
                           className={`material-symbols-outlined text-[18px] shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 ${yearColor}`}
+                          aria-hidden="true"
                         >
                           {item.icon}
                         </span>
@@ -397,7 +403,9 @@ export default function CredentialsSection() {
 
               <div className="flex items-start gap-space-sm pt-1">
                 <div className="p-2 rounded-lg bg-primary-container/15 text-primary-container shrink-0">
-                  <span className="material-symbols-outlined text-[24px] block">school</span>
+                  <span className="material-symbols-outlined text-[24px] block" aria-hidden="true">
+                    school
+                  </span>
                 </div>
                 <div>
                   <h3 className="font-headline-md text-headline-md text-on-surface font-bold">
@@ -428,7 +436,10 @@ export default function CredentialsSection() {
               <ul className="space-y-2.5 font-body-md text-body-md text-on-surface">
                 {ACHIEVEMENTS.map((item) => (
                   <li key={item} className="flex items-start gap-2.5">
-                    <span className="material-symbols-outlined text-secondary text-[18px] mt-0.5 shrink-0">
+                    <span
+                      className="material-symbols-outlined text-secondary text-[18px] mt-0.5 shrink-0"
+                      aria-hidden="true"
+                    >
                       military_tech
                     </span>
                     <span>{item}</span>
