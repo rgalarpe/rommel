@@ -37,7 +37,7 @@ export default function Header() {
             className="flex items-center gap-space-xs font-label-md text-label-md text-primary tracking-wider"
             href="#about"
           >
-            <span className="text-primary-fixed-dim font-bold">ROMMEL.DEV</span>
+            <span className="text-primary-fixed-dim font-bold">ROMMEL.is-a.dev</span>
             <span className="hidden xl:inline text-outline-variant font-code-sm text-code-sm">//</span>
             <span className="hidden xl:inline text-on-surface-variant font-medium">
               FULLSTACK &amp; DESIGN
