@@ -29,7 +29,7 @@ async function handleContactPost(request, env) {
 
   // Silent honeypot trap for automated spam bots
   if (typeof payload.website === 'string' && payload.website.trim().length > 0) {
-    return jsonResponse({ ok: true, id: 'accepted' }, 200)
+    return jsonResponse({ ok: true }, 200)
   }
 
   const name = typeof payload.name === 'string' ? payload.name.trim() : ''
@@ -125,7 +125,7 @@ async function handleContactPost(request, env) {
       )
     }
 
-    return jsonResponse({ ok: true, id: resendData.id || 'dispatched' }, 200)
+    return jsonResponse({ ok: true }, 200)
   } catch {
     return jsonResponse({ ok: false, error: 'Network error reaching email gateway.' }, 502)
   }

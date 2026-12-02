@@ -67,7 +67,6 @@ export default function ContactSection() {
       setFeedback({
         name: snapshot.name,
         email: snapshot.email,
-        id: data.id,
       })
       setFormData({ name: '', email: '', subject: '', message: '', website: '' })
     } catch {
@@ -369,8 +368,7 @@ export default function ContactSection() {
                   [200 OK] Transmission delivered from {feedback.name} ({feedback.email}).
                 </div>
                 <div className="text-on-surface-variant">
-                  &gt; Packet dispatched to rommelc.galarpe@gmail.com
-                  {feedback.id ? ` (id: ${feedback.id})` : ''}.
+                  &gt; Packet dispatched to rommelc.galarpe@gmail.com.
                 </div>
                 <div className="text-secondary">
                   &gt; Reply-To bound to your address. Expect a response soon.
