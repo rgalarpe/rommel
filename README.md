@@ -35,10 +35,10 @@ Anyway, I'll let my AI take over from here for the proper technical notes and do
 - **Command-Output Footer (`Footer.jsx`):** Left-aligned executed terminal command (`$ ./rommel.dev --owner`) followed by `© Rommel Galarpe 2026` and a blinking cursor.
 - **Live Payload Console (`ContactSection.jsx`):** Real-time `[200 OK]` / `[ERR]` terminal output beneath the contact form reflecting actual API responses.
 
-### 5. Contact Hub & Real Email Delivery (Cloudflare Workers + Resend)
+### 5. Contact Hub & Real Email Delivery (Cloudflare Pages + Resend)
 - **Direct Channels:** Clickable `mailto:` email, **WhatsApp** card that opens a scannable QR code modal, **Calendly** 30-minute booking link, and brand-icon links for **GitHub**, **LinkedIn**, and **Instagram**.
-- **`$ SEND_PAYLOAD` Form & Worker API (`worker/index.js`):**
-  - Deployed as a unified **Cloudflare Worker with Static Assets** (`wrangler.toml`), serving the Vite build from `./dist` via `env.ASSETS.fetch(request)` and handling `POST /api/contact`.
+- **`$ SEND_PAYLOAD` Form & Pages Function (`functions/api/contact.js`):**
+  - Deployed on **Cloudflare Pages** (`wrangler.toml`), serving the Vite build from `dist` and automatically exposing `functions/api/contact.js` at `POST /api/contact`.
   - Validates `name`, `email`, `subject`, and `message` with length limits and includes a silent hidden `website` honeypot field to filter automated bots.
   - Dispatches formatted **dark synthwave HTML receipts** (plus plain-text fallback) via the **Resend API** directly to Rommel's inbox with `reply_to` bound to the visitor's email address—so replying in Gmail goes straight back to the sender.
 
@@ -47,7 +47,7 @@ Anyway, I'll let my AI take over from here for the proper technical notes and do
 ## Tech Stack
 
 - **Frontend:** React 19, Vite 6, Tailwind CSS v4
-- **Backend / Hosting:** Cloudflare Workers + Static Assets (`wrangler.toml`, `worker/index.js`)
+- **Backend / Hosting:** Cloudflare Pages + Pages Functions (`wrangler.toml`, `functions/api/contact.js`)
 - **Email Gateway:** Resend API
 
 ---
@@ -65,10 +65,10 @@ npm run dev
 cp .dev.vars.example .dev.vars
 # Add your RESEND_API_KEY=re_... inside .dev.vars
 npm run build
-npx wrangler dev
+npx wrangler pages dev dist
 ```
 
-### Production Deployment (Cloudflare Workers)
+### Production Deployment (Cloudflare Pages)
 - **Build command:** `npm run build`
-- **Deploy command:** `npx wrangler deploy`
+- **Build output directory:** `dist`
 - **Required Secret:** Set `RESEND_API_KEY` under **Cloudflare Dashboard → Workers & Pages → `rommel` → Settings → Variables and Secrets**.

@@ -19,7 +19,9 @@ function jsonResponse(body, status = 200) {
   })
 }
 
-async function handleContactPost(request, env) {
+export async function onRequestPost(context) {
+  const { request, env } = context
+
   let payload
   try {
     payload = await request.json()
@@ -129,20 +131,4 @@ async function handleContactPost(request, env) {
   } catch {
     return jsonResponse({ ok: false, error: 'Network error reaching email gateway.' }, 502)
   }
-}
-
-export default {
-  async fetch(request, env) {
-    const url = new URL(request.url)
-
-    if (url.pathname === '/api/contact' && request.method === 'POST') {
-      return handleContactPost(request, env)
-    }
-
-    if (url.pathname === '/api/contact') {
-      return jsonResponse({ ok: false, error: 'Method not allowed.' }, 405)
-    }
-
-    return env.ASSETS.fetch(request)
-  },
 }
