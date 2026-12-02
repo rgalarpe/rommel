@@ -87,7 +87,9 @@ export default function HeroSection() {
               tabIndex={-1}
               className="font-display-xl text-display-xl-mobile sm:text-display-xl tracking-tight text-primary drop-shadow-[0_0_30px_rgba(0,243,255,0.25)] outline-none"
             >
-              Crafting at the Intersection of
+              Crafting at the
+              <br />
+              Intersection of
               <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary-container via-secondary to-secondary-container">
                 Logic &amp; Form

@@ -165,6 +165,16 @@
   }
 }
 
+/* iOS WebKit has a tight GPU texture budget: drop the costly backdrop blur on
+   page cards for touch devices (cards are already 80-95% opaque, so the look
+   is unchanged). The sticky navbar and dialogs are outside <main> / top-layer. */
+@media (hover: none) {
+  main [class*="backdrop-blur"] {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
 /* Prevent underlying page scroll chaining when native modal <dialog> is open */
 dialog:modal {
   overscroll-behavior: contain;

@@ -309,17 +309,32 @@ export default function MagneticGrid() {
       }
     }
 
+    // Only track the cursor on devices with a real mouse/trackpad.
+    // Touch devices (iPhone/iPad) keep the static grid so scrolling stays smooth.
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)')
+    let lastWidth = window.innerWidth
+
+    function handleResize() {
+      // iOS Safari fires resize on every URL-bar show/hide while scrolling;
+      // only rebuild the grid when the width actually changes.
+      if (window.innerWidth === lastWidth) return
+      lastWidth = window.innerWidth
+      buildGrid()
+    }
+
     buildGrid()
-    window.addEventListener('resize', buildGrid)
-    window.addEventListener('pointermove', handlePointerMove, { passive: true })
-    window.addEventListener('mousemove', handlePointerMove, { passive: true })
-    document.addEventListener('mouseleave', handlePointerLeave)
+    window.addEventListener('resize', handleResize)
+    if (finePointer.matches) {
+      window.addEventListener('pointermove', handlePointerMove, { passive: true })
+      window.addEventListener('mousemove', handlePointerMove, { passive: true })
+      document.addEventListener('mouseleave', handlePointerLeave)
+      window.addEventListener('blur', handlePointerLeave)
+    }
     document.addEventListener('visibilitychange', handleVisibilityChange)
-    window.addEventListener('blur', handlePointerLeave)
 
     return () => {
       if (rafId !== null) window.cancelAnimationFrame(rafId)
-      window.removeEventListener('resize', buildGrid)
+      window.removeEventListener('resize', handleResize)
       window.removeEventListener('pointermove', handlePointerMove)
       window.removeEventListener('mousemove', handlePointerMove)
       document.removeEventListener('mouseleave', handlePointerLeave)

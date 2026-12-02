@@ -16,11 +16,23 @@ export default function App() {
       <Header />
       <main className="relative z-10 w-full pt-16 overflow-x-clip">
         <div className="flex flex-col w-full relative">
-          {/* Ambient Atmospheric Glows */}
-          <div className="pointer-events-none absolute top-10 left-1/4 w-[600px] h-[600px] bg-primary-container/10 rounded-full blur-[140px] -z-10" />
-          <div className="pointer-events-none absolute top-96 right-10 w-[500px] h-[500px] bg-secondary-container/10 rounded-full blur-[130px] -z-10" />
-          <div className="pointer-events-none absolute top-[1600px] left-10 w-[700px] h-[700px] bg-on-tertiary-fixed-variant/15 rounded-full blur-[160px] -z-10" />
-          <div className="pointer-events-none absolute top-[2800px] right-1/4 w-[600px] h-[600px] bg-primary-fixed-dim/10 rounded-full blur-[140px] -z-10" />
+          {/* Ambient Atmospheric Glows (radial gradients: no GPU blur filter, safe on iOS WebKit) */}
+          <div
+            className="pointer-events-none absolute top-10 left-1/4 w-[600px] h-[600px] -z-10"
+            style={{ background: 'radial-gradient(closest-side, rgba(0,243,255,0.10), transparent)' }}
+          />
+          <div
+            className="pointer-events-none absolute top-96 right-10 w-[500px] h-[500px] -z-10"
+            style={{ background: 'radial-gradient(closest-side, rgba(255,74,141,0.10), transparent)' }}
+          />
+          <div
+            className="pointer-events-none absolute top-[1600px] left-10 w-[700px] h-[700px] -z-10"
+            style={{ background: 'radial-gradient(closest-side, rgba(103,0,181,0.15), transparent)' }}
+          />
+          <div
+            className="pointer-events-none absolute top-[2800px] right-1/4 w-[600px] h-[600px] -z-10"
+            style={{ background: 'radial-gradient(closest-side, rgba(0,220,230,0.10), transparent)' }}
+          />
 
           <HeroSection />
           <ExperienceSection />

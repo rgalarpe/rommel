@@ -33,10 +33,11 @@ export default function Reveal({
   className = '',
   delay = 0,
   variant = 'default',
-  threshold = 0.12,
+  threshold = 0.05,
 }) {
   const ref = useRef(null)
   const [visible, setVisible] = useState(false)
+  const [settled, setSettled] = useState(false)
 
   useEffect(() => {
     const node = ref.current
@@ -49,7 +50,7 @@ export default function Reveal({
           observer.unobserve(node)
         }
       },
-      { threshold, rootMargin: '0px 0px -80px 0px' },
+      { threshold, rootMargin: '0px 0px -24px 0px' },
     )
 
     observer.observe(node)
@@ -62,7 +63,10 @@ export default function Reveal({
     <div
       ref={ref}
       style={delay ? { transitionDelay: `${delay}ms` } : undefined}
-      className={`transition-[opacity,transform] will-change-[opacity,transform] ${preset.timing} ${
+      onTransitionEnd={(e) => {
+        if (e.target === e.currentTarget && visible) setSettled(true)
+      }}
+      className={`transition-[opacity,transform] ${settled ? '' : 'will-change-[opacity,transform]'} ${preset.timing} ${
         visible ? preset.visible : preset.hidden
       } ${className}`}
     >
