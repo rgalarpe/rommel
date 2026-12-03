@@ -9,6 +9,7 @@ const TECH_PILLS = [
   { label: 'Docker & CI/CD', dotClass: 'bg-secondary-container' },
   { label: 'PostgreSQL / Snowflake', dotClass: 'bg-on-tertiary-fixed-variant' },
   { label: 'Adobe CC & DaVinci', dotClass: 'bg-secondary' },
+  { label: 'Book Publishing', dotClass: 'bg-secondary' },
 ]
 
 const PERSONAL_METRICS = [
@@ -354,12 +355,15 @@ export default function HeroSection() {
                 </pre>
               </div>
 
-              <div className="flex items-center gap-space-sm pt-space-xs">
-                <span className="text-secondary">$</span>
-                <span className="text-on-surface">
+              <div className="flex items-start gap-space-sm pt-space-xs">
+                <span className="text-secondary shrink-0">$</span>
+                <span className="text-on-surface break-words">
                   exec ./engage_fullstack_design.sh --mode=active
+                  <span
+                    className="inline-block align-middle ml-1.5 w-2.5 h-4 bg-primary-container cursor-blink"
+                    aria-hidden="true"
+                  />
                 </span>
-                <span className="inline-block w-2.5 h-4 bg-primary-container cursor-blink" />
               </div>
             </div>
           </div>

@@ -177,11 +177,11 @@ export default function ContactSection() {
                     </span>
                     <a
                       className="font-code-sm text-code-sm text-primary-fixed hover:underline truncate"
-                      href="https://rommelg-portfolio.netlify.app"
+                      href="https://rommel.is-a.dev"
                       rel="noopener noreferrer"
                       target="_blank"
                     >
-                      rommelg-portfolio.netlify.app
+                      rommel.is-a.dev
                     </a>
                   </div>
                 </div>
@@ -265,7 +265,7 @@ export default function ContactSection() {
                 SEND_PAYLOAD
               </div>
               <span className="font-code-sm text-code-sm text-primary-fixed-dim">
-                REAL_ENDPOINT//NOT_A_MOCKUP
+                NOT_A_MOCKUP//100%_REAL
               </span>
             </div>
 

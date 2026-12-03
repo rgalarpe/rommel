@@ -32,7 +32,7 @@ Anyway, I'll let my AI take over from here for the proper technical notes and do
 
 ### 4. Terminal-Style Approach
 - **Developer Diagnostics Terminal (`HeroSection.jsx`):** Simulates a live cloud-node readout (`rommel@synthcore-node-01`) printing a formatted `manifest.json` with core stack, multimedia & AI tools, hobbies, and personal trivia, complete with a stepped 1Hz blinking cursor.
-- **Command-Output Footer (`Footer.jsx`):** Left-aligned executed terminal command (`$ ./rommel.dev --owner`) followed by `© Rommel Galarpe 2026` and a blinking cursor.
+- **Command-Output Footer (`Footer.jsx`):** Left-aligned executed terminal command (`$ ./rommel.is-a.dev --owner`) followed by `© Rommel Galarpe 2026` and a blinking cursor.
 - **Live Payload Console (`ContactSection.jsx`):** Real-time `[200 OK]` / `[ERR]` terminal output beneath the contact form reflecting actual API responses.
 
 ### 5. Contact Hub & Real Email Delivery (Cloudflare Pages + Resend)
