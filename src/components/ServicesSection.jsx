@@ -1,5 +1,7 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { PLACEHOLDER_PREVIEW_IMAGE } from '../constants/media.js'
 import Reveal from './Reveal.jsx'
+import ShowreelModal from './ShowreelModal.jsx'
 
 const SERVICES = [
   {
@@ -31,6 +33,24 @@ const SERVICES = [
 ]
 
 export default function ServicesSection() {
+  const [showreelOpen, setShowreelOpen] = useState(false)
+  const delayTimerRef = useRef(null)
+
+  useEffect(() => {
+    return () => clearTimeout(delayTimerRef.current)
+  }, [])
+
+  const handleRedPillClick = useCallback(() => {
+    clearTimeout(delayTimerRef.current)
+    delayTimerRef.current = setTimeout(() => {
+      setShowreelOpen(true)
+    }, 1000)
+  }, [])
+
+  const handleCloseShowreel = useCallback(() => {
+    setShowreelOpen(false)
+  }, [])
+
   return (
     <section
       className="w-full max-w-7xl mx-auto px-gutter-mobile sm:px-gutter lg:px-margin py-space-xl sm:py-space-2xl"
@@ -156,6 +176,7 @@ export default function ServicesSection() {
                     <div className="pt-space-xs border-t border-outline-variant/20 flex items-center justify-between">
                       <a
                         href="#contact"
+                        onClick={service.id === 'red-pill' ? handleRedPillClick : undefined}
                         className={`font-label-md text-label-md uppercase tracking-wider font-semibold flex items-center gap-1.5 transition-colors ${
                           isCyan
                             ? 'text-primary-fixed-dim hover:text-primary'
@@ -181,6 +202,7 @@ export default function ServicesSection() {
           )
         })}
       </div>
+      <ShowreelModal open={showreelOpen} onClose={handleCloseShowreel} />
     </section>
   )
 }

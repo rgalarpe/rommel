@@ -187,6 +187,63 @@ dialog::backdrop {
   backdrop-filter: blur(12px);
 }
 
+/* Red Pill Showreel Modal: smooth top-layer fade-in and dissolve fade-out */
+dialog.showreel-dialog {
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.9s;
+  transition-timing-function: ease-in-out;
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.showreel-dialog {
+    transform: scale(0.96);
+  }
+}
+
+dialog.showreel-dialog::backdrop {
+  background-color: rgba(5, 3, 12, 0);
+  backdrop-filter: blur(0px);
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 0.9s;
+  transition-timing-function: ease-in-out;
+  transition-behavior: allow-discrete;
+}
+
+dialog.showreel-dialog[open]:where(:not([data-closing])) {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: scale(1);
+
+    @starting-style {
+      transform: scale(0.96);
+    }
+  }
+
+  &::backdrop {
+    background-color: rgba(5, 3, 12, 0.88);
+    backdrop-filter: blur(14px);
+
+    @starting-style {
+      background-color: rgba(5, 3, 12, 0);
+      backdrop-filter: blur(0px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.showreel-dialog,
+  dialog.showreel-dialog::backdrop {
+    transition-duration: 0.15s;
+  }
+}
+
 /* Screen-reader accessible hidden utility (reveals focusable skip links on keyboard Tab) */
 .visually-hidden:where(:not(:focus-within, :active)) {
   position: absolute !important;
