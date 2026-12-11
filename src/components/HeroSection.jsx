@@ -20,7 +20,9 @@ const PERSONAL_METRICS = [
 
 export default function HeroSection() {
   const [showMemoriesModal, setShowMemoriesModal] = useState(false)
+  const [memoriesMuted, setMemoriesMuted] = useState(true)
   const memoriesDialogRef = useRef(null)
+  const memoriesIframeRef = useRef(null)
 
   useEffect(() => {
     const dialog = memoriesDialogRef.current
@@ -42,8 +44,30 @@ export default function HeroSection() {
   }, [])
 
   function openMemoriesModal() {
+    setMemoriesMuted(true)
     setShowMemoriesModal(true)
     memoriesDialogRef.current?.showModal()
+  }
+
+  function toggleMemoriesMute() {
+    const nextMuted = !memoriesMuted
+    setMemoriesMuted(nextMuted)
+    const win = memoriesIframeRef.current?.contentWindow
+    if (!win) return
+    win.postMessage(
+      JSON.stringify({
+        event: 'command',
+        func: nextMuted ? 'mute' : 'unMute',
+        args: [],
+      }),
+      'https://www.youtube.com'
+    )
+    if (!nextMuted) {
+      win.postMessage(
+        JSON.stringify({ event: 'command', func: 'playVideo', args: [] }),
+        'https://www.youtube.com'
+      )
+    }
   }
 
   return (
@@ -405,13 +429,27 @@ export default function HeroSection() {
 
           <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-black border border-outline-variant/30">
             {showMemoriesModal && (
-              <iframe
-                className="absolute inset-0 w-full h-full"
-                src="https://www.youtube.com/embed/HRSohwM8Zaw?autoplay=1&rel=0"
-                title="Rommel Memories Video"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-              />
+              <>
+                <iframe
+                  ref={memoriesIframeRef}
+                  className="absolute inset-0 w-full h-full pointer-events-none"
+                  src={`https://www.youtube.com/embed/HRSohwM8Zaw?autoplay=1&mute=1&controls=0&playsinline=1&loop=1&playlist=HRSohwM8Zaw&rel=0&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`}
+                  title="Rommel Memories Video"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                />
+                <button
+                  type="button"
+                  onClick={toggleMemoriesMute}
+                  aria-pressed={!memoriesMuted}
+                  aria-label={memoriesMuted ? 'Unmute video' : 'Mute video'}
+                  className="absolute bottom-3 right-3 z-10 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-lowest/75 hover:bg-primary-container/25 text-on-surface border border-outline-variant/50 hover:border-primary-container/70 backdrop-blur-md text-xs font-medium transition-colors cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-[18px] leading-none" aria-hidden="true">
+                    {memoriesMuted ? 'volume_off' : 'volume_up'}
+                  </span>
+                  <span>{memoriesMuted ? 'Unmute' : 'Mute'}</span>
+                </button>
+              </>
             )}
           </div>
         </div>
